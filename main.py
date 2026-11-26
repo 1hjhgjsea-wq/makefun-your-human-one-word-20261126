@@ -19,13 +19,26 @@ WORD = "Grinder"
 DEFAULT_OUTPUT = "/output/entry.txt"
 
 
+def _is_single_word(word: str) -> bool:
+    """True only if word is exactly one word: 1-30 chars, no whitespace."""
+    return 1 <= len(word) <= 30 and not any(ch.isspace() for ch in word)
+
+
 def main() -> int:
+    if not _is_single_word(WORD):
+        sys.stderr.write("entry is not a single word\n")
+        return 1
     output_path = os.environ.get("ENTRY_OUTPUT", DEFAULT_OUTPUT)
     parent = os.path.dirname(output_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
     with open(output_path, "w", encoding="utf-8", newline="") as f:
         f.write(WORD)
+    with open(output_path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != WORD:
+        sys.stderr.write("written entry does not match the word\n")
+        return 1
     return 0
 
 
